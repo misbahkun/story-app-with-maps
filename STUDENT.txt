@@ -1,0 +1,5 @@
+APP_URL=<url_aplikasi>
+// map tiler service api key
+MAP_SERVICE_API_KEY=yZOaxgDb6djUOKSmAGtC
+
+NAMA=Misbahudin

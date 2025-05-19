@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="StoryShare - Platform berbagi cerita dengan lokasi" />
+    <link rel="shortcut icon" href="favicon.png" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin="" />
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+    <title>StoryShare</title>
+  </head>
+  <body>
+    <header>
+      <div class="main-header container">
+        <a class="brand-name" href="#/">StoryShare</a>
+        <nav id="navigation-drawer" class="navigation-drawer">
+          <ul id="nav-list" class="nav-list">
+            <li>
+              <a href="#/"><i class="fas fa-home"></i> Beranda</a>
+            </li>
+            <li>
+              <a href="#/add"><i class="fas fa-plus"></i> Tambah Cerita</a>
+            </li>
+            <li>
+              <a href="#/about"><i class="fas fa-info-circle"></i> Tentang</a>
+            </li>
+            <li class="auth-nav">
+              <a href="#/login"><i class="fas fa-sign-in-alt"></i> Login</a>
+            </li>
+            <li class="auth-nav">
+              <a href="#/register"><i class="fas fa-user-plus"></i> Register</a>
+            </li>
+            <li class="logout-nav" style="display: none">
+              <button id="logout-button" class="btn btn-secondary"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </li>
+          </ul>
+        </nav>
+        <button id="drawer-button" class="drawer-button" aria-label="Menu">☰</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content" tabindex="-1"></main>
+
+    <footer>
+      <div class="container">
+        <p>© 2025 StoryShare - Bagikan Ceritamu</p>
+      </div>
+    </footer>
+
+  </body>
+</html>
