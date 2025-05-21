@@ -5,7 +5,6 @@ export default class AddStoryPage {
   async render() {
     return `
       <section class="container">
-        <a href="#main-content" class="skip-link">Lewati ke konten</a>
         <h1>Tambah Cerita Baru</h1>
         <div class="form-container fade-in">
           <h2 class="form-title">Bagikan Ceritamu</h2>

@@ -79,28 +79,50 @@ body {
   max-width: 1200px;
 }
 
+/* Skip Link */
 .skip-link {
-  position: fixed;
-  top: -60px; /* Sembunyikan di luar layar */
+  position: absolute;
+  top: -60px;
   left: 50%;
-  transform: translateX(-50%); /* Posisikan di tengah */
+  transform: translateX(-50%);
   background-color: #3498DB;
   color: #ECF0F1;
   padding: 12px 24px;
-  z-index: 10000;
+  z-index: 10001;
   text-decoration: none;
   font-weight: 500;
   font-size: 1rem;
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   transition: top 0.3s ease-in-out;
+  white-space: nowrap;
 }
 
-.skip-link:focus {
-  top: 16px; /* Muncul di atas header */
-  outline: 2px solid #ECF0F1; /* Outline untuk fokus */
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 2px solid #ECF0F1;
   outline-offset: 2px;
 }
+
+/* Sembunyikan skip link di login dan register */
+body.route-login .skip-link,
+body.route-register .skip-link {
+  display: none;
+}
+
+/* Pastikan elemen lain tidak mengganggu fokus */
+header a:focus,
+header button:focus {
+  outline: 2px solid #3498DB; /* Konsisten dengan tema */
+  outline-offset: 2px;
+}
+
+/* Nonaktifkan fokus otomatis pada drawer button saat halaman dimuat */
+.drawer-button {
+  outline: none; /* Hilangkan outline default */
+}
+
 
 
 header {

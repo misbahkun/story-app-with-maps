@@ -5,7 +5,6 @@ export default class HomePage {
   async render() {
     return `
       <section class="container">
-        <a href="#main-content" class="skip-link">Lewati ke konten</a>
         <h1>Beranda</h1>
         <div class="loading">
           <div class="loading__spinner"></div>

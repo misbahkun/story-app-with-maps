@@ -2,7 +2,6 @@ export default class AboutPage {
   async render() {
     return `
       <section class="about-container">
-        <a href="#main-content" class="skip-link" aria-label="Lewati navigasi dan langsung ke konten utama">Lewati ke konten</a>
         <h1 class="about-title">Tentang StoryShare</h1>
         <div class="about-card fade-in">
           <p>StoryShare adalah platform untuk berbagi cerita dari berbagai tempat dengan foto dan lokasi. Kami memungkinkan pengguna untuk:</p>

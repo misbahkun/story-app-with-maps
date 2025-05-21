@@ -9,7 +9,6 @@ export default class StoryDetailPage {
   async render() {
     return `
       <section class="container">
-        <a href="#main-content" class="skip-link">Lewati ke konten</a>
         <h1>Detail Cerita</h1>
         <div class="loading">
           <div class="loading__spinner"></div>
