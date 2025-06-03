@@ -39,6 +39,13 @@ export default class RegisterPage {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
 
+      // Cek koneksi internet
+      if (!navigator.onLine) {
+        alert('Anda sedang offline');
+        window.location.href = '/offline.html';
+        return;
+      }
+
       // Hapus pesan error sebelumnya jika ada
       if (errorDiv) {
         errorDiv.remove();

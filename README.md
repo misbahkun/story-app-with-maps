@@ -57,6 +57,8 @@ starter-project/
 ├── dist/                   # Compiled files for production
 ├── src/                    # Source project files
 │   ├── public/             # Public files
+│   │   └── images/logo.png # 8kb
+│   │   └── favicon.png     # 1kb
 │   ├── scripts/            # Source JavaScript files
 │   │   └── index.js        # Main JavaScript entry file
 │   │   └── data/
@@ -64,8 +66,16 @@ starter-project/
 │   │   └── pages/
 │   │       └── about/
 │   │           └── about-page.js
+│   │       └── add-story/
+│   │           └── add-story-page.js
 │   │       └── home/
 │   │           └── home-page.js
+│   │       └── login/
+│   │           └── login-page.js
+│   │       └── register/
+│   │           └── register-page.js
+│   │       └── story-detail/
+│   │           └── story-detail-page.js
 │   │       └── app.js
 │   │   └── routes/
 │   │       └── routes.js

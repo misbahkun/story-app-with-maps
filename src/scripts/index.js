@@ -1,30 +1,40 @@
 import '../styles/styles.css';
 import App from './pages/app';
 import StoryApiService from './data/api';
+import { registerServiceWorker } from './utils';
 
 function updateNavigation() {
   const authNavItems = document.querySelectorAll('.auth-nav');
-  const logoutNavItem = document.querySelector('.logout-nav');
-  const logoutButton = document.querySelector('#logout-button');
+  const logoutNav = document.querySelector('.logout-nav');
   const token = StoryApiService.getToken();
 
   if (token) {
-    // Sembunyikan Login dan Register
     authNavItems.forEach(item => item.style.display = 'none');
-    // Tampilkan Logout
-    logoutNavItem.style.display = 'block';
-
-    // Tambahkan event listener untuk logout
-    logoutButton.addEventListener('click', () => {
-      StoryApiService.logout();
-      updateNavigation();
-      window.location.hash = '/';
-    });
+    logoutNav.style.display = 'block';
   } else {
-    // Tampilkan Login dan Register
+    window.location.hash = '/login';
     authNavItems.forEach(item => item.style.display = 'block');
-    // Sembunyikan Logout
-    logoutNavItem.style.display = 'none';
+    logoutNav.style.display = 'none';
+  }
+}
+
+function initLogoutButton() {
+  const logoutButton = document.querySelector('#logout-button');
+  if (logoutButton) {
+    // Hapus event listener lama jika ada
+    logoutButton.removeEventListener('click', handleLogout);
+    logoutButton.addEventListener('click', handleLogout);
+  }
+}
+
+async function handleLogout() {
+  try {
+    await StoryApiService.logout();
+    updateNavigation();
+    window.location.hash = '/login';
+  } catch (error) {
+    console.error('Gagal logout:', error);
+    alert('Gagal logout. Silakan coba lagi.');
   }
 }
 
@@ -35,14 +45,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     navigationDrawer: document.querySelector('#navigation-drawer'),
   });
 
-  // Perbarui navigasi saat halaman dimuat
   updateNavigation();
-  
-  await app.renderPage();
+  initLogoutButton();
+
+  app.renderPage();
+
+  await registerServiceWorker();
 
   window.addEventListener('hashchange', async () => {
-    // Perbarui navigasi saat rute berubah
     updateNavigation();
+    initLogoutButton();
     await app.renderPage();
   });
 });

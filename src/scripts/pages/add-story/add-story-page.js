@@ -8,6 +8,11 @@ export default class AddStoryPage {
         <h1>Tambah Cerita Baru</h1>
         <div class="form-container fade-in">
           <h2 class="form-title">Bagikan Ceritamu</h2>
+          <!-- Loading overlay & spinner -->
+          <div class="loading-overlay"></div>
+          <div class="loading" aria-label="Sedang memproses">
+            <div class="loading__spinner"></div>
+          </div>
           <form id="add-story-form">
             <div class="form-group">
               <label for="description" class="form-label">Deskripsi Cerita</label>
@@ -58,6 +63,9 @@ export default class AddStoryPage {
     const locationPreview = document.querySelector('#locationPreview');
     const latitudeInput = document.querySelector('#latitude');
     const longitudeInput = document.querySelector('#longitude');
+    const loading = document.querySelector('.loading');
+    const overlay = document.querySelector('.loading-overlay');
+    const submitButton = form.querySelector('button[type="submit"]');
     let photoBlob = null;
 
     // Inisialisasi peta untuk memilih lokasi
@@ -74,7 +82,7 @@ export default class AddStoryPage {
         startCameraBtn.disabled = true;
         takePhotoBtn.disabled = false;
       } catch (error) {
-        alert(error.message);
+        alert(`Gagal menyalakan kamera: ${error.message}`);
       }
     });
 
@@ -88,7 +96,7 @@ export default class AddStoryPage {
         takePhotoBtn.disabled = true;
         startCameraBtn.disabled = false;
       } catch (error) {
-        alert(error.message);
+        alert(`Gagal mengambil foto: ${error.message}`);
       }
     });
 
@@ -100,24 +108,50 @@ export default class AddStoryPage {
       const lon = longitudeInput.value;
 
       if (!photoBlob) {
-        alert('Silakan ambil foto terlebih dahuluUITable:.');
+        alert('Silakan ambil foto terlebih dahulu.');
         return;
       }
 
+      // Cek koneksi internet
+      if (!navigator.onLine) {
+        alert('Anda sedang offline');
+        window.location.href = '/offline.html';
+        return;
+      }
+
+      // Tampilkan loading
+      loading.classList.add('active');
+      overlay.classList.add('active');
+      submitButton.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+
       try {
-        await StoryApiService.addStory({
+        const response = await StoryApiService.addStory({
           photo: photoBlob,
           description,
           lat: lat ? parseFloat(lat) : null,
           lon: lon ? parseFloat(lon) : null,
         });
+
+        if (response.error) {
+          throw new Error(response.message || 'Gagal menambahkan cerita');
+        }
+
+        await StoryApiService.getStories() || [];
+
         alert('Cerita berhasil ditambahkan!');
         window.location.hash = '/';
       } catch (error) {
         alert(`Gagal menambahkan cerita: ${error.message}`);
       } finally {
+        // Sembunyikan loading
+        loading.classList.remove('active');
+        overlay.classList.remove('active');
+        submitButton.disabled = false;
+        form.removeAttribute('aria-busy');
         if (photoBlob) {
           CameraHelper.revokeImageURL(cameraPreview.poster);
+          photoBlob = null;
         }
       }
     });

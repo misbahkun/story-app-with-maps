@@ -1,4 +1,5 @@
 import StoryApiService from "../../data/api";
+import { subscribe } from '../../utils/push-notification';
 
 export default class LoginPage {
   async render() {
@@ -34,6 +35,13 @@ export default class LoginPage {
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      
+      // Cek koneksi internet
+      if (!navigator.onLine) {
+        alert('Anda sedang offline');
+        window.location.href = '/offline.html';
+        return;
+      }
 
       // Hapus pesan error sebelumnya jika ada
       if (errorDiv) {
@@ -54,6 +62,13 @@ export default class LoginPage {
         // Panggil API login
         await StoryApiService.login({ email, password });
 
+        // subscribe push notification
+        try {
+          await subscribe();
+        } catch (pushError) {
+          console.warn('Gagal mengatur push notification:', pushError);
+        }
+
         // Sembunyikan loading
         loading.classList.remove('active');
         overlay.classList.remove('active');
@@ -61,7 +76,7 @@ export default class LoginPage {
         form.removeAttribute('aria-busy');
 
         // Navigasi ke Beranda setelah login berhasil
-        window.alert('Login berhasil')
+        window.alert('Login berhasil');
         window.location.hash = '/';
       } catch (error) {
         // Sembunyikan loading

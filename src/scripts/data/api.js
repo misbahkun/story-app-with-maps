@@ -1,4 +1,5 @@
 import CONFIG from '../config';
+import { unsubscribe } from '../utils/push-notification';
 
 const ENDPOINTS = {
   LOGIN: `${CONFIG.BASE_URL}/login`,
@@ -6,6 +7,8 @@ const ENDPOINTS = {
   GET_STORIES: `${CONFIG.BASE_URL}/stories`,
   GET_STORY_DETAIL: (id) => `${CONFIG.BASE_URL}/stories/${id}`,
   ADD_STORY: `${CONFIG.BASE_URL}/stories`,
+  NOTIFICATIONS_SUBSCRIBE: `${CONFIG.BASE_URL}/notifications/subscribe`,
+  NOTIFICATIONS_UNSUBSCRIBE: `${CONFIG.BASE_URL}/notifications/subscribe`,
 };
 
 // Simpan token di variabel global (atau bisa gunakan localStorage)
@@ -24,7 +27,9 @@ class StoryApiService {
 
       if (!response.ok) {
         const responseJson = await response.json();
-        throw new Error(responseJson.message || 'Gagal registrasi');
+        const error = new Error(responseJson.message || 'Gagal registrasi');
+        error.status = response.status; // Attach status code
+        throw error;
       }
 
       return await response.json();
@@ -46,7 +51,9 @@ class StoryApiService {
 
       if (!response.ok) {
         const responseJson = await response.json();
-        throw new Error(responseJson.message || 'Gagal login');
+        const error = new Error(responseJson.message || 'Gagal login');
+        error.status = response.status;
+        throw error;
       }
 
       const responseJson = await response.json();
@@ -75,13 +82,15 @@ class StoryApiService {
       const response = await fetch(ENDPOINTS.GET_STORIES, {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${authToken}`,
+          Authorization: `Bearer ${authToken}`,
         },
       });
 
       if (!response.ok) {
         const responseJson = await response.json();
-        throw new Error(responseJson.message || 'Gagal mengambil data cerita');
+        const error = new Error(responseJson.message || 'Gagal mengambil data cerita');
+        error.status = response.status;
+        throw error;
       }
 
       const responseJson = await response.json();
@@ -106,12 +115,15 @@ class StoryApiService {
       const response = await fetch(ENDPOINTS.GET_STORY_DETAIL(id), {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${authToken}`,
+          Authorization: `Bearer ${authToken}`,
         },
       });
 
       if (!response.ok) {
-        throw new Error('Gagal mengambil detail cerita');
+        const responseJson = await response.json().catch(() => ({}));
+        const error = new Error(responseJson.message || 'Gagal mengambil detail cerita');
+        error.status = response.status;
+        throw error;
       }
 
       const responseJson = await response.json();
@@ -147,14 +159,16 @@ class StoryApiService {
       const response = await fetch(ENDPOINTS.ADD_STORY, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${authToken}`,
+          Authorization: `Bearer ${authToken}`,
         },
         body: formData,
       });
 
       if (!response.ok) {
         const responseJson = await response.json();
-        throw new Error(responseJson.message || 'Gagal menambahkan cerita');
+        const error = new Error(responseJson.message || 'Gagal menambahkan cerita');
+        error.status = response.status;
+        throw error;
       }
 
       return await response.json();
@@ -164,10 +178,101 @@ class StoryApiService {
     }
   }
 
-  static logout() {
-    authToken = null;
-    localStorage.removeItem('authToken');
-    window.alert('Logout berhasil')
+  static async subscribeNotification({ endpoint, keys: { p256dh, auth } }) {
+    try {
+      // Pastikan token tersedia
+      if (!authToken) {
+        authToken = localStorage.getItem('authToken');
+        if (!authToken) {
+          throw new Error('Token autentikasi tidak ditemukan.');
+        }
+      }
+
+      const subscription = JSON.stringify({
+        endpoint,
+        keys: { p256dh, auth }
+      })
+
+      console.log(subscription);
+
+      const response = await fetch(ENDPOINTS.NOTIFICATIONS_SUBSCRIBE, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: subscription,
+      });
+
+      if (!response.ok) {
+        const responseJson = await response.json();
+        const error = new Error(responseJson.message || 'Gagal subscribe notifikasi');
+        error.status = response.status;
+        throw error;
+      }
+
+      const json = await response.json();
+
+      return {
+        ...json,
+        ok: response.ok,
+      };
+    } catch (error) {
+      console.error('Error subscribing to notifications:', error);
+      throw error;
+    }
+  }
+
+  static async unsubscribeNotification({ endpoint }) {
+    try {
+      if (!authToken) {
+        authToken = localStorage.getItem('authToken');
+        if (!authToken) {
+          throw new Error('Token autentikasi tidak ditemukan.');
+        }
+      }
+
+      const response = await fetch(ENDPOINTS.NOTIFICATIONS_UNSUBSCRIBE, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          endpoint: endpoint,
+        }),
+      });
+
+      if (!response.ok) {
+        const responseJson = await response.json();
+        const error = new Error(responseJson.message || 'Gagal unsubscribe notifikasi');
+        error.status = response.status;
+        throw error;
+      }
+
+      const json = await response.json();
+
+      return {
+        ...json,
+        ok: response.ok,
+      };
+    } catch (error) {
+      console.error('Error unsubscribing from notifications:', error);
+      throw error;
+    }
+  }
+
+  static async logout() {
+    try {
+      // Unsubscribe dari push notification
+      await unsubscribe();
+    } catch (error) {
+      console.warn('Failed to unsubscribe from push notifications during logout:', error);
+    } finally {
+      authToken = null;
+      localStorage.removeItem('authToken');
+      window.alert('Logout berhasil');
+    }
   }
 
   static getToken() {
