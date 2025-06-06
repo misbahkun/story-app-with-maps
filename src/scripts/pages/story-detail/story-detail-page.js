@@ -27,7 +27,6 @@ export default class StoryDetailPage {
               <h3>Lokasi Cerita</h3>
               <div id="detail-map" class="map-container" aria-label="Peta lokasi cerita"></div>
             </div>
-            <button class="btn btn-secondary delete-story" style="display: none;" aria-label="Hapus cerita ini dari penyimpanan lokal">Hapus Cerita</button>
           </div>
         </article>
       </section>
@@ -43,7 +42,6 @@ export default class StoryDetailPage {
     const author = storyDetail.querySelector('.story-detail__author');
     const date = storyDetail.querySelector('.story-detail__date');
     const description = storyDetail.querySelector('.story-detail__description');
-    const deleteButton = storyDetail.querySelector('.delete-story');
 
     try {
       if (!this.id) throw new Error('ID cerita tidak ditemukan');
@@ -92,23 +90,6 @@ export default class StoryDetailPage {
       } else {
         const mapContainer = document.querySelector('#detail-map');
         mapContainer.innerHTML = '<p>Lokasi tidak tersedia untuk cerita ini.</p>';
-      }
-
-      // Tampilkan tombol hapus hanya jika cerita berasal dari IndexedDB
-      if (isFromCache) {
-        deleteButton.style.display = 'block';
-        deleteButton.addEventListener('click', async () => {
-          if (confirm('Apakah Anda yakin ingin menghapus cerita ini dari penyimpanan lokal?')) {
-            try {
-              await deleteStory(this.id);
-              alert('Cerita berhasil dihapus dari penyimpanan lokal.');
-              window.location.hash = '/';
-            } catch (error) {
-              console.error('Failed to delete story:', error);
-              alert(`Gagal menghapus cerita: ${error.message}`);
-            }
-          }
-        });
       }
     } catch (error) {
       console.error('StoryDetailPage afterRender error:', error);

@@ -1,6 +1,6 @@
 import StoryApiService from '../../data/api';
 import { MapHelper, truncateText, showFormattedDate } from '../../utils/index';
-import { getStories, saveStory, deleteStories } from '../../utils/indexed-db';
+import { getStories, saveStory, deleteStory } from '../../utils/indexed-db';
 
 export default class HomePage {
   async render() {
@@ -29,36 +29,37 @@ export default class HomePage {
       if (navigator.onLine) {
         // Fetch dari API jika online
         stories = await StoryApiService.getStories() || [];
-
-        // Hapus data lama di IndexedDB, lalu simpan data baru
-        if (stories.length > 0) {
-          await deleteStories();
-          await Promise.all(stories.map(story => saveStory(story)));
-        }
       } else {
-        // Jika offline, ambil dari IndexedDB
-        stories = await getStories();
-        if (stories.length === 0) {
-          window.location.href = '/offline.html';
-          return;
-        }
+        window.location.href = '/offline.html';
+        return;
       }
+
+      // Ambil data bookmark dari IndexedDB untuk memeriksa status
+      const bookmarkedStories = await getStories();
+      // Tandai cerita yang sudah di-bookmark
+      stories = stories.map((story) => {
+        const bookmarked = bookmarkedStories.find((b) => b.id === story.id);
+        return { ...story, isBookmarked: bookmarked ? bookmarked.isBookmarked : false };
+      });
 
       loading.classList.remove('active');
 
       if (stories.length === 0) {
         storyList.innerHTML = `
-        <div class="empty-state">
-          <p>Belum ada cerita yang dibagikan.</p>
-          <a href="#/add" class="btn">Tambah Cerita</a>
-        </div>
-      `;
+          <div class="empty-state">
+            <p>Belum ada cerita yang dibagikan.</p>
+            <a href="#/add" class="btn">Tambah Cerita</a>
+          </div>
+        `;
         return;
       }
 
       // Tampilkan daftar cerita
       this._renderStories(stories);
       MapHelper.initStoryListMap('story-map', stories);
+
+      // Tambahkan event listener untuk tombol bookmark
+      this._setupBookmarkListeners(stories);
     } catch (error) {
       loading.classList.remove('active');
       console.error('HomePage afterRender error:', error);
@@ -97,10 +98,47 @@ export default class HomePage {
                 <span class="story-item__author"><i class="fas fa-user"></i> ${story.name || 'Pengguna'}</span>
                 <span class="story-item__date"><i class="fas fa-calendar"></i> ${showFormattedDate(story.createdAt || new Date().toISOString())}</span>
               </div>
+              <button class="bookmark-btn btn" data-story-id="${story.id}">
+                <i class="fas ${story.isBookmarked ? 'fa-trash' : 'fa-bookmark'}"></i>
+                ${story.isBookmarked ? 'Remove from Bookmark' : 'Save to Bookmark'}
+              </button>
             </div>
           </article>
         `
       )
       .join('');
+  }
+
+  _setupBookmarkListeners(stories) {
+    const bookmarkButtons = document.querySelectorAll('.bookmark-btn');
+    bookmarkButtons.forEach((button) => {
+      button.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const storyId = button.dataset.storyId;
+        const storyIndex = stories.findIndex((s) => s.id === storyId);
+        const story = stories[storyIndex];
+        if (story) {
+          try {
+            if (story.isBookmarked) {
+              // Hapus dari bookmark
+              await deleteStory(storyId);
+              stories[storyIndex].isBookmarked = false;
+              alert('Cerita berhasil dihapus dari bookmark!');
+            } else {
+              // Tambah ke bookmark
+              story.isBookmarked = true;
+              await saveStory(story);
+              alert('Cerita berhasil disimpan ke bookmark!');
+            }
+            // Perbarui tampilan tombol
+            this._renderStories(stories);
+            // Tambahkan ulang event listener setelah render ulang
+            this._setupBookmarkListeners(stories);
+          } catch (error) {
+            alert(`Gagal memproses bookmark: ${error.message}`);
+          }
+        }
+      });
+    });
   }
 }

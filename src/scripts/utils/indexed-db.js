@@ -56,14 +56,3 @@ export async function deleteStory(id) {
     throw new Error(`Failed to delete story: ${error.message}`);
   }
 }
-
-export async function deleteStories() {
-  try {
-    const db = await initDB();
-    await db.clear(STORE_NAME);
-    return true;
-  } catch (error) {
-    console.error(`Error deleting stories from IndexedDB:`, error);
-    throw new Error(`Failed to delete stories: ${error.message}`);
-  }
-}
